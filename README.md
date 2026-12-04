@@ -131,6 +131,34 @@ No real server restart, production verification or credential inspection is perf
 | Node 24 clean CI, npm production audit | Amazon Linux package compatibility, host permissions and uptime |
 | Syntax checking and PM2 configuration | Actual restart/reconnect, backups and rollback on EC2 |
 
+## Engineering challenges and how we solved them
+
+| # | Challenge | How we solved it |
+| --- | --- | --- |
+| 1 | **WhatsApp disconnect loop (HTTP 405) and a Baileys CVE** | Baileys was upgraded and **pinned to the patched 6.7.24**, which fixed both the reconnect loop and the vulnerability. |
+| 2 | **Private student rosters in source control** | Rosters moved to a permission-restricted host `/data` directory, with a source privacy gate in CI and a documented history clean-up plan (`SECURITY_MIGRATION.md`). |
+| 3 | **An exposed pairing and admin endpoint** | The endpoint binds to localhost by default and uses fail-closed Basic auth with constant-time comparison, a phone allowlist, rate limiting and a small uncompressed JSON body parser. |
+| 4 | **Untrusted AI image-provider responses exhausting memory** | Content type is checked and streamed byte counts are capped before anything is stored (#2). |
+| 5 | **AI models deprecated under us** (llama-4-scout, the HF image endpoint) | Image analysis moved to `qwen3.6-27b`, and image generation moved to the HF router with FLUX.1-schnell. |
+| 6 | **Unsafe deployments** | The bootstrap requires an exact, reviewed `APPROVED_RELEASE_SHA`, locked installs and a high-severity audit. Deployment stays a deliberate, separate operation. |
+
+## Branches and development workflow
+
+| Prefix | Purpose |
+| --- | --- |
+| `main` | Reviewed source with CI (Node 24, audit, privacy gate) |
+| `security/*` | Pairing, media-bound and data-isolation hardening |
+| `docs/*` | Documentation and interview guides |
+
+## Roadmap
+
+- [x] Command set: schedules, EAC groups, quizzes, AI image, slides and video helpers
+- [x] Hardened pairing, media bounds, private roster isolation, patched dependencies
+- [ ] Authorized device linking and full command-flow verification
+- [ ] Historical Git privacy clean-up
+- [ ] Verified EC2 restart, reconnect, backup and rollback runbook
+- [ ] Move the root `deploy.yml` into a reviewed, manually triggered workflow
+
 ## Short interview walkthrough
 
 1. Explain the security problem caused by keeping real student data in a public repository.
