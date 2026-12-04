@@ -176,3 +176,7 @@ No real server restart, production verification or credential inspection is perf
 - [ ] Record sanitized application screenshots and operational runbooks.
 
 **Security reporting:** Follow [SECURITY.md](SECURITY.md). Never attach real rosters, session files, phone numbers, SSH keys or API secrets to public issues.
+
+## License
+
+[MIT](LICENSE) © 2026 Poojana Kaveesh Sellahewa. Third-party tools and libraries keep their own licenses.
